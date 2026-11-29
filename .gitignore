@@ -1,0 +1,38 @@
+# Local landing data. The SEC quarter zip and its tables stay out of git.
+data/
+*.zip
+**/sub.txt
+**/tag.txt
+**/num.txt
+**/pre.txt
+
+# Secrets and local config. Examples with placeholder values are committed.
+.env
+.env.*
+!.env.example
+*.pem
+*.tfvars
+!*.tfvars.example
+backend.hcl
+!backend.hcl.example
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+
+# Databricks
+.databricks/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# OS
+.DS_Store
+Thumbs.db
