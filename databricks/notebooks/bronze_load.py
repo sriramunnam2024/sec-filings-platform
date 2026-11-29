@@ -31,7 +31,7 @@ publish_bucket = dbutils.widgets.get("publish_bucket")
 source_file = f"s3://{landing_bucket}/raw/sec/{source_quarter}/{source_quarter}.zip"
 publish_path = f"s3://{publish_bucket}/{env}/sec/{source_quarter}/"
 src = f"/Volumes/{catalog}/bronze/landing/sec/{source_quarter}/{source_quarter}.zip"
-out = f"/Volumes/{catalog}/bronze/landing/sec/{source_quarter}/unzipped"
+out = f"/Volumes/{catalog}/bronze/stage/{source_quarter}"
 
 print(source_file)
 print(src)
