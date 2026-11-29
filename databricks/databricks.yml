@@ -1,0 +1,69 @@
+bundle:
+  name: sec-filings
+
+variables:
+  catalog:
+    description: Unity Catalog catalog for this target.
+  env:
+    description: Environment folder in the publish bucket.
+  landing_bucket:
+    description: Landing bucket name, without s3://.
+  publish_bucket:
+    description: Publish bucket name, without s3://.
+  source_quarter:
+    description: SEC quarter folder, for example 2025q1.
+    default: "2025q1"
+
+targets:
+  dev:
+    default: true
+    mode: development
+    workspace:
+      host: https://dbc-ccda7eff-2f4f.cloud.databricks.com
+      profile: sec-free
+    variables:
+      catalog: sec_dev
+      env: dev
+      landing_bucket: sec-filings-landing-477170635971
+      publish_bucket: sec-filings-publish-477170635971
+  int:
+    mode: production
+    workspace:
+      host: https://dbc-ccda7eff-2f4f.cloud.databricks.com
+      profile: sec-free
+    variables:
+      catalog: sec_int
+      env: int
+      landing_bucket: sec-filings-landing-477170635971
+      publish_bucket: sec-filings-publish-477170635971
+  prod:
+    mode: production
+    workspace:
+      host: https://dbc-ccda7eff-2f4f.cloud.databricks.com
+      profile: sec-free
+    variables:
+      catalog: sec_prod
+      env: prod
+      landing_bucket: sec-filings-landing-477170635971
+      publish_bucket: sec-filings-publish-477170635971
+
+resources:
+  jobs:
+    bronze_load:
+      name: bronze-load-${var.env}
+      tasks:
+        - task_key: bronze_load
+          notebook_task:
+            notebook_path: ./notebooks/bronze_load.py
+            base_parameters:
+              catalog: ${var.catalog}
+              env: ${var.env}
+              source_quarter: ${var.source_quarter}
+              run_id: "{{job.run_id}}"
+              landing_bucket: ${var.landing_bucket}
+              publish_bucket: ${var.publish_bucket}
+          environment_key: serverless
+      environments:
+        - environment_key: serverless
+          spec:
+            environment_version: "2"
