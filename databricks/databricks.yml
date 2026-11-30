@@ -50,7 +50,7 @@ targets:
 resources:
   jobs:
     bronze_load:
-      name: bronze-load-${var.env}
+      name: sec-pipeline-${var.env}
       tasks:
         - task_key: bronze_load
           notebook_task:
@@ -62,6 +62,25 @@ resources:
               run_id: "{{job.run_id}}"
               landing_bucket: ${var.landing_bucket}
               publish_bucket: ${var.publish_bucket}
+          environment_key: serverless
+        - task_key: silver_build
+          depends_on:
+            - task_key: bronze_load
+          notebook_task:
+            notebook_path: ./notebooks/silver_build.py
+            base_parameters:
+              catalog: ${var.catalog}
+              source_quarter: ${var.source_quarter}
+              run_id: "{{job.run_id}}"
+          environment_key: serverless
+        - task_key: publish_contract
+          depends_on:
+            - task_key: silver_build
+          notebook_task:
+            notebook_path: ./notebooks/publish_contract.py
+            base_parameters:
+              catalog: ${var.catalog}
+              source_quarter: ${var.source_quarter}
           environment_key: serverless
       environments:
         - environment_key: serverless
